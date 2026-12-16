@@ -1,25 +1,14 @@
-<div align="center">
-
 # Legislation Monitor
 
-**Change detection for Commonwealth and Victorian legislation, with a side-by-side diff of every amendment**
+Compare successive compilations of Commonwealth and Victorian Acts in a local web app.  The monitor fetches register text on request, stores each changed version in SQLite, and shows additions and removals side by side with links to the affected sections.
 
-Commonwealth and Victoria · Local SQLite storage · Next.js 16 · MIT licence
+[Run the fictional demo](#quick-start) · [View the screens](#screenshots) · [REST API](#api) · [Schedule a check](#scheduled-checks-and-alerts)
+
+[![A fictional legislative amendment shown as a side-by-side diff](docs/images/diff.png)](docs/images/diff.png)
+
+A brief accompanies each change and identifies its source.  The built-in heuristic works offline.  Model-backed briefs and scheduled checks are optional.  Register parsing is exercised against fixtures, with live reliability still unmeasured.  The app is intended for single-user access on localhost.
 
 [![CI](https://github.com/Danielkgr/legislation-monitor/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Danielkgr/legislation-monitor/actions/workflows/ci.yml)
-
-</div>
-
----
-
-## About
-
-Legislation Monitor is a local web app and REST API that watches Acts of Parliament for amendments, repeals, and insertions.  The official registers publish each amendment as a new compilation, so finding what changed means reading the new text against the old.  The app keeps a local snapshot of each Act it watches.  On request it scrapes the Federal Register of Legislation or the Victorian legislation site again, hashes the text it extracts, and shows a side-by-side diff when the text differs from the last stored version.
-
-> [!IMPORTANT]
-> It shows what text changed and drafts a plain-English brief of each change.  The brief is a starting point for a reader.  It is not legal advice, and the app is not a legal research tool.  It covers Commonwealth and Victorian legislation only.  It stores everything in a local SQLite file, with no accounts and no sync.  It does not check on a schedule by itself.  `npm run check-all`, run from cron or a scheduled workflow, checks every Act and can post a digest to Slack or Teams (see [Scheduled checks and alerts](#scheduled-checks-and-alerts)).
-
-It is a working prototype.  The scrapers follow each register's URL scheme and markup, and will need maintenance when either register changes.  The tests run against synthetic HTML fixtures.  They do not touch the live registers.
 
 ## Screenshots
 
@@ -32,11 +21,9 @@ It is a working prototype.  The scrapers follow each register's URL scheme and m
 
 ![A change brief written by the heuristic for the fictional Example Act](docs/images/brief.png)
 
-**Change brief.**  The brief for the demo change, labelled "Heuristic brief" because no model was configured.  With Claude or a local model configured, the label names who wrote it.
+**Change brief.**  The brief for the demo change, labelled "Heuristic brief" because the seed command uses the offline heuristic.  With Claude or a local model configured, the label names who wrote it.
 
-![Side-by-side diff of two versions of the fictional Example Act](docs/images/diff.png)
-
-**Diff viewer.**  The two demo versions side by side, with removed lines on the left and added lines on the right.
+[Open the diff shown above](docs/images/diff.png) to see removed lines on the left and added lines on the right.
 
 ## Results
 
@@ -110,16 +97,17 @@ On first launch the app creates a SQLite database at `.data/legislation.db`, or 
 
 ## Quick start
 
-You need Node.js 20.9 or later, which Next.js 16 requires, and a current browser.
+Use Node.js 22 or 24 LTS and a current browser.  Start with the fictional demo to see a recorded change without calling a register or model provider.
 
 ```bash
 git clone https://github.com/Danielkgr/legislation-monitor.git
 cd legislation-monitor
-npm install
-npm run dev
+npm ci
+npm run demo:seed
+LEGISLATION_DB_PATH=.data/demo.db npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) for the dashboard.  The first run seeds seven Acts, each watched at its latest version.  The same Acts appear as quick-add presets when you watch a new Act.
+Open [localhost:3000](http://localhost:3000), select **Example Act 2026 (demo fixture)**, and open its recorded change.  The demo uses a separate SQLite file.  For the normal dashboard, start with `npm run dev`.  The normal database seeds seven real Acts and offers them as quick-add presets.
 
 > [!WARNING]
 > Legislation Monitor is a local, single-user tool.  No endpoint asks for a login, including `DELETE /api/acts/:id` and `POST /api/settings`.  `npm run dev` and `npm start` bind to 127.0.0.1, so only the same machine can reach the app.  Do not expose it on a network unless an authenticating reverse proxy sits in front of it.

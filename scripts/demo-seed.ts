@@ -6,8 +6,8 @@
  *
  * DEMO_DB_PATH changes where it goes (default .data/demo.db).  It replaces
  * any earlier demo database at that path and refuses to touch the main
- * database.  The brief comes from whichever provider is configured; with
- * none, the heuristic writes it.
+ * database.  The heuristic writes the demo brief locally, even when a
+ * model provider is configured in the environment.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -22,6 +22,7 @@ for (const suffix of ["", "-wal", "-shm"]) fs.rmSync(`${target}${suffix}`, { for
 
 process.env.LEGISLATION_DB_PATH = target;
 process.env.SEED_DEFAULT_ACTS = "false";
+process.env.LLM_ENABLED = "false";
 
 seedDemo().then(
   ({ changeId }) => {
